@@ -63,3 +63,34 @@ if (journalFilters) {
     status.textContent = count ? `${count} ${count === 1 ? 'post' : 'posts'}` : 'No posts in this category yet.';
   });
 }
+
+const updates = [
+  ['Application filed', 'We filed the patio application and initial site sketch with the local permitting office. The file is waiting for its first review.'],
+  ['Reviewer requested a dimension', 'The reviewer asked for the distance from the patio to the rear property line. Our office is coordinating the measurement and sketch revision. Review resumes after the revision is filed.'],
+  ['Revised sketch filed', 'We submitted the updated sketch showing the distance to the rear property line. The reviewer has the revision. You have nothing to send today.']
+];
+document.querySelectorAll('[data-step]').forEach(button => {
+  button.addEventListener('click', () => {
+    const entry = document.getElementById('entry');
+    const [title, description] = updates[Number(button.dataset.step)];
+    entry.querySelector('h4').textContent = title;
+    entry.querySelector('p').textContent = description;
+    document.querySelectorAll('[data-step]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    entry.classList.remove('refresh');
+    void entry.offsetWidth;
+    entry.classList.add('refresh');
+  });
+});
+const folio = document.querySelector('.folio');
+if (folio && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  folio.addEventListener('pointermove', event => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bounds = folio.getBoundingClientRect();
+    folio.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 10 + 'px');
+    folio.style.setProperty('--dy', ((event.clientY - bounds.top) / bounds.height - .5) * 8 + 'px');
+  });
+  folio.addEventListener('pointerleave', () => {
+    folio.style.removeProperty('--dx');
+    folio.style.removeProperty('--dy');
+  });
+}
